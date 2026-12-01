@@ -38,7 +38,7 @@ run() {
 used_model() { sed -n 's/^MODEL://p' "$FAKE_GEMINI_LOG" | tr '\n' ' ' | sed 's/ $//'; }
 
 # R1: round -> model (explicit COUNCIL_ROUND)
-for pair in routine:gemini-4-hydrogen spec:gemini-4-neon hard:gemini-4-neon voice:gemini-4-neon milestone:gemini-4-carbon; do
+for pair in routine:gemini-4-neon spec:gemini-4-neon hard:gemini-4-neon voice:gemini-4-neon milestone:gemini-4-carbon; do
   r="${pair%%:*}"; want="${pair##*:}"
   run COUNCIL_ROUND="$r"
   [[ $RC -eq 0 ]] || { cat "$TMPDIR_TEST/stderr.log"; fail "R1: round $r exited $RC"; }
@@ -47,22 +47,22 @@ for pair in routine:gemini-4-hydrogen spec:gemini-4-neon hard:gemini-4-neon voic
   grep -q "\"model\":\"$want\"" "$FAKE_GEMINI_LOG" || fail "R1: thinking override not scoped to $want"
   grep -q "^  Gemini: .* — model $want" "$TMPDIR_TEST/stdout.log" || fail "R1: report line does not name $want"
 done
-pass "R1: routine=hydrogen, spec/hard/voice=neon, milestone=carbon; thinking high; report names the model"
+pass "R1: routine/spec/hard/voice=neon, milestone=carbon; thinking high; report names the model"
 
 # R1b: derived from the Codex effort tier when COUNCIL_ROUND is unset
-for pair in medium:gemini-4-hydrogen high:gemini-4-neon xhigh:gemini-4-carbon; do
+for pair in medium:gemini-4-neon high:gemini-4-neon xhigh:gemini-4-carbon; do
   e="${pair%%:*}"; want="${pair##*:}"
   run COUNCIL_CODEX_EFFORT="$e"
   [[ "$(used_model)" == "$want" ]] || fail "R1b: effort $e used '$(used_model)', want $want"
 done
 run
-[[ "$(used_model)" == "gemini-4-hydrogen" ]] || fail "R1b: default (no tier) should be routine/hydrogen, got '$(used_model)'"
+[[ "$(used_model)" == "gemini-4-neon" ]] || fail "R1b: default (no tier) should be routine/neon, got '$(used_model)'"
 # explicit COUNCIL_ROUND beats the effort mapping
 run COUNCIL_CODEX_EFFORT=xhigh COUNCIL_ROUND=routine
-[[ "$(used_model)" == "gemini-4-hydrogen" ]] || fail "R1b: COUNCIL_ROUND should override effort mapping, got '$(used_model)'"
+[[ "$(used_model)" == "gemini-4-neon" ]] || fail "R1b: COUNCIL_ROUND should override effort mapping, got '$(used_model)'"
 run COUNCIL_ROUND=bogus
 [[ $RC -ne 0 ]] && grep -q "COUNCIL_ROUND='bogus' invalid" "$TMPDIR_TEST/stderr.log" || fail "R1b: invalid COUNCIL_ROUND not rejected"
-pass "R1b: medium/high/xhigh -> hydrogen/neon/carbon; COUNCIL_ROUND overrides; bogus round refused"
+pass "R1b: medium/high/xhigh -> neon/neon/carbon; COUNCIL_ROUND overrides; bogus round refused"
 
 # R2: explicit pin wins
 run COUNCIL_ROUND=milestone COUNCIL_GEMINI_MODEL=gemini-4-neon
@@ -96,7 +96,7 @@ LATE_COST="$(sed -n 's/^    Gemini .*= \(\$[0-9.]*\) (Google.*/\1/p' "$TMPDIR_TE
 grep -q 'post-promo' "$TMPDIR_TEST/stdout.log" || fail "R4: no post-promo marker on 1 Dec"
 python3 -c 'import sys; a,b=(float(x.lstrip("$")) for x in sys.argv[1:3]); sys.exit(0 if abs(b-2*a)<0.011 else 1)' "$PROMO_COST" "$LATE_COST" || fail "R4: carbon should double on 1 Dec ($PROMO_COST -> $LATE_COST)"
 run COUNCIL_ROUND=routine
-grep -q '^    Gemini  gemini-4-hydrogen: ' "$TMPDIR_TEST/stdout.log" || fail "R4: routine plan row not hydrogen"
+grep -q '^    Gemini  gemini-4-neon: ' "$TMPDIR_TEST/stdout.log" || fail "R4: routine plan row not neon"
 pass "R4: plan lists model + cost; carbon $PROMO_COST -> $LATE_COST on 1 Dec; Gemini no longer excluded"
 
 # R5: actual cost in the report line + the cost alarm

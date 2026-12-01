@@ -330,7 +330,7 @@ bash <skill_dir>/scripts/council_invoke.sh <prompt_file> <working_directory>
 - `COUNCIL_TIMEOUT` — default: `600` (seconds per advisor; raise to 900 for very large xhigh reviews)
 - `COUNCIL_GEMINI_BACKEND` — default: `auto` (`gemini` | `agy`)
 - `COUNCIL_GEMINI_MODEL` — optional model pin for either backend; always wins over routing
-- `COUNCIL_ROUND` — `routine|spec|hard|voice|milestone`: gemini-cli seat model (routine=gemini-4-hydrogen; spec/hard/voice=gemini-4-neon; milestone=gemini-4-carbon; thinking high). Default: from `COUNCIL_CODEX_EFFORT` (medium=routine, high=hard, xhigh=milestone). Pass `COUNCIL_ROUND=spec` on a spec/plan first round and `COUNCIL_ROUND=voice` on a voice-prompt gate; a rejected model retries once on gemini-4-argon with a visible `GEMINI FALLBACK:` line
+- `COUNCIL_ROUND` — `routine|spec|hard|voice|milestone`: gemini-cli seat model (routine/spec/hard/voice=gemini-4-neon — routine moved off hydrogen, Tom 2026-12-01; milestone=gemini-4-carbon; thinking high). Default: from `COUNCIL_CODEX_EFFORT` (medium=routine, high=hard, xhigh=milestone). Pass `COUNCIL_ROUND=spec` on a spec/plan first round and `COUNCIL_ROUND=voice` on a voice-prompt gate; a rejected model retries once on gemini-4-argon with a visible `GEMINI FALLBACK:` line
 - `COUNCIL_OPENROUTER_SEATS` — same as `--openrouter` (flag wins): `qwen`, `glm`, or raw `vendor/model` ids, comma-separated. Needs `OPENROUTER_API_KEY`.
 - `COUNCIL_OPENROUTER_EFFORT` — default: follows `COUNCIL_CODEX_EFFORT` (`none` omits the reasoning block)
 - `COUNCIL_OPENROUTER_MAX_TOKENS` — default: `32000` (Qwen starves below ~32k)
@@ -562,7 +562,7 @@ Either (a) an advisor sandbox escape (rare — investigate as a real security is
   model measured but over-flagged nitpicks — the prompt templates keep the
   suppression instruction on for Astra until measured otherwise.
 - **Gemini**: backend-dependent. gemini-cli: routed per round (`COUNCIL_ROUND`, else
-  from the effort tier) to gemini-4-hydrogen / -neon / -carbon at high thinking;
+  from the effort tier) to gemini-4-neon (routine/spec/hard/voice) / -carbon (milestone) at high thinking;
   `COUNCIL_GEMINI_MODEL` → `-m` pins and always wins. agy: `COUNCIL_GEMINI_MODEL` →
   `--model` (run `agy models` for ids); unpinned it uses agy's own default.
   The report line always names the model actually used; a rejected model retries once

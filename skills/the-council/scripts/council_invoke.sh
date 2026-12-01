@@ -19,7 +19,7 @@
 #   COUNCIL_GEMINI_MODEL — Explicit Gemini model pin (gemini-cli `-m`, agy `--model`); ALWAYS wins over routing
 #   COUNCIL_ROUND — routine|spec|hard|voice|milestone: picks the gemini-cli seat's model (default: derived
 #                      from COUNCIL_CODEX_EFFORT: medium=routine, high=hard, xhigh=milestone).
-#                      routine -> gemini-4-hydrogen; spec|hard|voice -> gemini-4-neon; milestone -> gemini-4-carbon.
+#                      routine|spec|hard|voice -> gemini-4-neon (routine was hydrogen until 1.6.8); milestone -> gemini-4-carbon.
 #                      Thinking level is set to high (COUNCIL_GEMINI_THINKING) via a per-run settings override.
 #   COUNCIL_GEMINI_FALLBACK_MODEL — default gemini-4-argon; ONE visible retry when the routed/pinned model is rejected
 #   COUNCIL_TODAY — YYYY-MM-DD override for the date-aware Gemini price table (tests)
@@ -1212,7 +1212,7 @@ if [[ -z "$COUNCIL_ROUND" ]]; then
   GEMINI_ROUND_SOURCE="COUNCIL_CODEX_EFFORT=${COUNCIL_CODEX_EFFORT}"
 fi
 case "$COUNCIL_ROUND" in
-  routine) GEMINI_ROUTED_MODEL="gemini-4-hydrogen" ;;
+  routine) GEMINI_ROUTED_MODEL="gemini-4-neon" ;;  # Tom 2026-12-01: routine moved off hydrogen
   spec|hard|voice) GEMINI_ROUTED_MODEL="gemini-4-neon" ;;
   milestone) GEMINI_ROUTED_MODEL="gemini-4-carbon" ;;
   *) echo "ERROR: COUNCIL_ROUND='$COUNCIL_ROUND' invalid (routine|spec|hard|voice|milestone)." >&2; exit 1 ;;
